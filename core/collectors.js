@@ -220,7 +220,29 @@ export function closingToIso(s, today = new Date()) {
   return d.toISOString().slice(0, 10);
 }
 
+// Card layout jobs.ac.uk switched to in November 2026: <a href=".../job/CODE/slug"> ... Closes 4 Dec
+// <h3>Title</h3><div>Employer · Region · Placed 20 Nov</div><span class="... font-bold ...">Salary</span></a>
+function parseJobsAcUkCards(html, today) {
+  const out = [];
+  for (const m of String(html).matchAll(/<a\b[^>]*href="(https:\/\/www\.jobs\.ac\.uk\/job\/([A-Z0-9]+)\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const body = m[3];
+    const title = stripHtml((body.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/) || [])[1] || '').replace(/\s+/g, ' ').trim();
+    if (!title) continue;
+    const meta = stripHtml((body.match(/<\/h3>\s*<div\b[^>]*>([\s\S]*?)<\/div>/) || [])[1] || '').replace(/<!--.*?-->/g, '').split(/\s*·\s*/).map((x) => x.trim());
+    const placed = (meta.find((x) => /^Placed\b/i.test(x)) || '').replace(/^Placed\s*/i, '');
+    const rest = meta.filter((x) => !/^Placed\b/i.test(x));
+    const closes = (stripHtml(body).match(/Closes\s+(\d{1,2}\s+[A-Za-z]{3})/) || [])[1] || '';
+    const salary = stripHtml((body.match(/<span\b[^>]*font-bold[^>]*>([\s\S]*?)<\/span>/) || [])[1] || '').trim();
+    out.push({
+      id: `jac${m[2]}`, title, url: `https://www.jobs.ac.uk/job/${m[2]}`, company: rest[0] || '', location: rest.slice(1).join(', '),
+      department: '', salary, postedAt: dayMonthToIso(placed, today), closes: closingToIso(closes, today), description: salary,
+    });
+  }
+  return out;
+}
+
 export function parseJobsAcUk(html, today = new Date()) {
+  if (!/j-search-result__result/.test(html)) return parseJobsAcUkCards(html, today);
   const out = [];
   const blocks = String(html).split(/<div class="j-search-result__result\b/).slice(1);
   for (const b of blocks) {

@@ -152,7 +152,9 @@ export function relevance(job, profile = {}, baseScore = 0) {
 const TIER_1_RE = /\b(university of oxford|oxford university|university of cambridge|cambridge university|sainsbury laboratory|harvard|yale|princeton|columbia university|university of pennsylvania|upenn|brown university|dartmouth|cornell|stanford|university of chicago|caltech|california institute of technology|duke university|university of california|uc (davis|berkeley|riverside|san diego|los angeles|santa cruz|santa barbara|irvine|merced)|ucla|ucsd|university of southern california|rutgers|new york university|stony brook|university of connecticut|uconn|washington university in st\.? louis)\b/i;
 const UK_RE = /\b(united kingdom|england|scotland|wales|northern ireland|london|oxford|cambridge(?!,\s*ma)|edinburgh|\w+shire)\b|\((gb|uk)\)/i;
 
-export const isTier1Employer = (job) => TIER_1_RE.test(job.company || '') || /^(ox|cam)\b|university of (oxford|cambridge)/i.test(job.company || '');
+// Overseas campuses (NYU Abu Dhabi, NYU Shanghai) are not the home university.
+const OVERSEAS_CAMPUS_RE = /abu dhabi|shanghai|qatar|doha|singapore/i;
+export const isTier1Employer = (job) => !OVERSEAS_CAMPUS_RE.test(`${job.company || ''} ${job.location || ''}`) && TIER_1_RE.test(job.company || '') || /^(ox|cam)\b|university of (oxford|cambridge)/i.test(job.company || '');
 export const isUKJob = (job) => UK_RE.test(job.location || '') || /\b(oxford|cambridge|edinburgh|imperial college|nottingham|leeds|sheffield|warwick)\b/i.test(job.company || '') && !/,\s*(MA|Massachusetts)\b/.test(job.location || '');
 export const isUSJob = (job) => job.market === 'US';
 // The states she would like to move to.

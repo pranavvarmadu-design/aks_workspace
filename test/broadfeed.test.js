@@ -14,3 +14,11 @@ test('all-subject feeds keep only listings in her field or naming a core skill',
   ], DEFAULT_PROFILE).map((x) => x.title);
   assert.deepEqual(kept.sort(), ['HMS - Postdoctoral Fellow in Cell Biology', 'Postdoctoral Associate', 'Postdoctoral Fellow in Plant Biology']);
 });
+
+test('separate postings with the same generic title are kept; overseas campuses are not tier 1', async () => {
+  const { isTier1Employer } = await import('../core/screen.js');
+  const j = (n) => ({ title: 'Post Dr Assoc', company: 'Cornell University', location: 'Ithaca, NY', url: `https://x/${n}`, market: 'US', university: true });
+  assert.equal(finalise([j(1), j(2), j(1)], DEFAULT_PROFILE).length, 2);
+  assert.ok(!isTier1Employer({ company: 'New York University Abu Dhabi', location: 'Abu Dhabi, United Arab Emirates' }));
+  assert.ok(isTier1Employer({ company: 'New York University', location: 'New York, NY' }));
+});

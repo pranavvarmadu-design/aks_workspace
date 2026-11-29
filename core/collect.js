@@ -1,6 +1,7 @@
 // Runs every enabled collector, then classifies, scores and de-duplicates.
 
 import { coreSkillMatches } from './screen.js';
+import { marketOf } from './config.js';
 import { SECTORS, UNIVERSITY_RE } from './config.js';
 import { isIndia } from './screen.js';
 import {
@@ -86,7 +87,7 @@ export async function collectAll({ fetchFn = fetch, profile, sources, keys = {},
   }
 
   for (const feed of sources.rss || [])
-    raw.push(...(await run(feed.name, () => rssCollect(fetchFn, feed))).map((j) => normaliseJob('rss', { ...j, market: j.market || feed.market, university: feed.university, sector: feed.sector, feed: feed.name.replace(/^HigherEdJobs:\s*/, ''), broadFeed: feed.broad })));
+    raw.push(...(await run(feed.name, () => rssCollect(fetchFn, feed))).map((j) => normaliseJob('rss', { ...j, market: j.market || marketOf(j.location || '') || feed.market, university: feed.university, sector: feed.sector, feed: feed.name.replace(/^HigherEdJobs:\s*/, ''), broadFeed: feed.broad })));
 
   for (const kw of sources.jobsAcUk || []) {
     raw.push(...(await run(`jobs.ac.uk: ${kw}`, () => jobsAcUkCollect(fetchFn, kw))).map((j) => normaliseJob('jobs.ac.uk', j)));
@@ -133,7 +134,7 @@ export async function collectAll({ fetchFn = fetch, profile, sources, keys = {},
 }
 
 // 'Research fellow' and 'research associate' are the postdoc titles in the UK, Singapore and the Commonwealth.
-const POSTDOC_RE = /\bpost[- ]?doc|\bpostdoctoral|\bpost[- ]doctoral|\bfellow \(post ?doc\)|\bresearch fellow|\bresearch associate|\bwissenschaftliche[rs]? mitarbeiter/i;
+const POSTDOC_RE = /\bpost[- ]?doc|\bpost[- ]?dr\b|\bpostdoctoral|\bpost[- ]doctoral|\bfellow \(post ?doc\)|\bresearch fellow|\bresearch associate|\bwissenschaftliche[rs]? mitarbeiter/i;
 
 export function isTargetRole(title, profile) {
   const t = words(title);
@@ -156,7 +157,9 @@ export function finalise(raw, profile) {
     if (j.category === 'industry' && (profile.industryExcludeTerms || []).some((x) => startsWord(j.title, x))) continue;
     // University listings must name one of her target roles (postdoc by default).
     if (j.category === 'university' && profile.universityRolesOnly !== false && !isTargetRole(j.title, profile)) continue;
-    const key = words(`${j.title}|${j.company}`).replace(/\s+/g, ' ');
+    // Same posting seen twice (same link, or same title, employer and place). Generic titles
+    // such as 'Postdoctoral Associate' at one employer are often different jobs, so the link counts.
+    const key = j.url || words(`${j.title}|${j.company}|${j.location}`).replace(/\s+/g, ' ');
     if (seen.has(key)) continue;
     seen.set(key, { ...j, score: scoreJob(j, profile) });
   }

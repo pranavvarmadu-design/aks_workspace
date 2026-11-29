@@ -56,3 +56,10 @@ test('UK plant institutes count as academic employers', async () => {
   for (const company of ['John Innes Centre', 'Rothamsted Research', 'Royal Botanic Gardens, Kew', 'Earlham Institute'])
     assert.equal(classify({ company, market: 'EMEA', title: 'Postdoctoral Scientist' })?.category, 'university', company);
 });
+
+test('jobs.ac.uk card layout (November 2026) parses', () => {
+  const card = '<div id="jobs"><a class="group m-3.5 flex" href="https://www.jobs.ac.uk/job/DTS614/postdoctoral-research-associate"><div class="mb-2.5"><span class="truncate">Academic &amp; Research</span><span class="shrink-0">Closes 4 Dec</span></div><h3 class="m-0">Postdoctoral Research Associate</h3><div class="text-muted">The University of Edinburgh · Scotland · Placed 20 Nov</div><div class="mt-3"><span class="min-w-0 font-bold text-navy">£41,885 to £49,798 per annum</span><span>Read description</span></div></a></div>';
+  const [j] = parseJobsAcUk(card, new Date('2026-11-29T00:00:00Z'));
+  assert.deepEqual({ id: j.id, title: j.title, company: j.company, location: j.location, postedAt: j.postedAt, closes: j.closes, url: j.url },
+    { id: 'jacDTS614', title: 'Postdoctoral Research Associate', company: 'The University of Edinburgh', location: 'Scotland', postedAt: '2026-11-20', closes: '2026-12-04', url: 'https://www.jobs.ac.uk/job/DTS614' });
+});
