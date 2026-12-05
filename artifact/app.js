@@ -639,6 +639,8 @@ $('#extract-profile').onclick = async (e) => {
     for (const m of meta.docs) {
       if (m.id === 'status') state.status = m.data();
       if (m.id === 'profile') state.profile = { ...DEFAULT_PROFILE, ...m.data() };
+      if (m.id === 'master_resume') state.master = m.data();
+      if (m.id === 'master_candidate') state.masterCandidate = m.data();
     }
     for (const x of own.docs) {
       const v = x.data();
@@ -656,8 +658,17 @@ $('#extract-profile').onclick = async (e) => {
     clearTimeout(timer);
     notice(`Could not load data (${e.code || e.message}).`);
   }
+  // The master CV and skills notes (kept up to date in the shared data) are the starting point
+  // until this person saves their own copy; every tailored CV is built from whichever is in use.
+  const usingMaster = !state.resume.trim() && !!state.master?.text;
+  if (usingMaster) state.resume = state.master.text;
+  if (!state.candidate.trim() && state.masterCandidate?.text) state.candidate = state.masterCandidate.text;
   $('#resume-text').value = state.resume;
   $('#candidate-text').value = state.candidate;
+  const src = $('#resume-source');
+  if (src) src.textContent = usingMaster
+    ? `Master CV${state.master.updated ? `, updated ${state.master.updated}` : ''}. Every tailored CV starts from this. Edit it here to keep your own version.`
+    : state.master?.text ? 'Your own version of the master CV. Every tailored CV starts from this.' : '';
   rescore();
   renderStatus();
   renderProfile();

@@ -183,7 +183,8 @@ select { font: inherit; color: var(--ink); background: var(--surface); border: 1
   </section>
 
   <section id="tab-resume" hidden>
-    <p class="muted small">Paste the full resume or CV. Every tailored version is built only from what is written here. It is stored privately for your account; other people who open this page cannot see it.</p>
+    <p class="muted small">The master CV: the full CV that every tailored version is built from, and only from what is written here. When you save it, your copy is stored privately for your account.</p>
+    <p id="resume-source" class="small"></p>
     <textarea id="resume-text" rows="16" placeholder="Paste resume text here" aria-label="Master resume"></textarea>
     <label>Skills and constraints: what you operate yourself, what you prepare samples for but do not operate, what you do not have, and visa status. Claude treats this as the truth when screening jobs and tailoring.
       <textarea id="candidate-text" rows="10" placeholder="Operates herself: ...&#10;Prepares and interprets, does not operate: ...&#10;Does not have: ...&#10;Visa: no work authorisation"></textarea>

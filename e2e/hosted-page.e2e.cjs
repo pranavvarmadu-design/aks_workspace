@@ -47,7 +47,7 @@ const DETAIL = `### Research Fellow\n        **Job Id:** JOBSEARCH_1\n\n        
         a1: { title: 'Postdoc Research Associate - Bee Ecology And Conservation In Farmland', company: 'Iowa State University', location: 'Ames, IA', url: 'https://x/1', postedAt: '2026-10-27', market: 'US', category: 'university', source: 'HigherEdJobs', feed: 'Ecology', description: 'Pollination and floral field work. ' + 'x '.repeat(120) + ' Immigration sponsorship is not available for this position.' },
         a2: { title: 'Post Doctoral Researcher, Department of Plant and Soil Sciences', company: 'University of Delaware', location: 'Newark, DE', url: 'https://x/2', postedAt: '2026-11-02', market: 'US', category: 'university', source: 'HigherEdJobs', feed: 'Plant and Soil Science' },
       },
-      meta: { status: { lastRun: '2026-11-14T06:00:00Z', note: 'Test data.' } },
+      meta: { status: { lastRun: '2026-11-14T06:00:00Z', note: 'Test data.' }, master_resume: { text: 'MASTER CV: Test Person, PhD.', updated: '14 Nov 2026' }, master_candidate: { text: 'Master skills notes.' } },
       'data/users/u1': {},
     };
     const persist = () => sessionStorage.setItem('store', JSON.stringify(store));
@@ -85,6 +85,8 @@ const DETAIL = `### Research Fellow\n        **Job Id:** JOBSEARCH_1\n\n        
 
   // Resume and skills notes
   await p.click('[data-tab=resume]');
+  ok((await p.inputValue('#resume-text')).startsWith('MASTER CV') && /updated 14 Nov 2026/.test(await p.textContent('#resume-source')), 'a new user starts from the master CV');
+  ok((await p.inputValue('#candidate-text')) === 'Master skills notes.', 'and from the master skills notes');
   await p.fill('#resume-text', 'Test Person. Research Associate at Inst 2021-2025. GC-MS sample preparation.');
   await p.fill('#candidate-text', 'Does not have: CRISPR, cloning. Prepares samples for but does not operate: GC-MS.');
   await p.click('#save-resume');
